@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, sans-serif;
+  }
+  
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg transition-colors;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700;
+    @apply focus:ring-primary-500;
+  }
+  
+  .btn-secondary {
+    @apply btn bg-legal-200 text-legal-700 hover:bg-legal-300;
+    @apply dark:bg-legal-700 dark:text-legal-200 dark:hover:bg-legal-600;
+    @apply focus:ring-legal-500;
+  }
+  
+  .btn-ghost {
+    @apply btn text-legal-600 hover:bg-legal-100;
+    @apply dark:text-legal-300 dark:hover:bg-legal-800;
+  }
+  
+  .input {
+    @apply w-full px-3 py-2 text-sm rounded-lg border;
+    @apply bg-white border-legal-300 text-legal-900;
+    @apply dark:bg-legal-800 dark:border-legal-600 dark:text-legal-100;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply placeholder:text-legal-400 dark:placeholder:text-legal-500;
+  }
+  
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-legal-200;
+    @apply dark:bg-legal-800 dark:border-legal-700;
+  }
+  
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors;
+    @apply text-legal-600 hover:bg-legal-100 hover:text-legal-900;
+    @apply dark:text-legal-300 dark:hover:bg-legal-800 dark:hover:text-legal-100;
+  }
+  
+  .sidebar-item.active {
+    @apply bg-primary-50 text-primary-700;
+    @apply dark:bg-primary-900/30 dark:text-primary-400;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-legal-100 dark:bg-legal-800;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-legal-300 dark:bg-legal-600 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-legal-400 dark:bg-legal-500;
+}
