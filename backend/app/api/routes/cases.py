@@ -1,5 +1,7 @@
 """
-Cases API routes for structured case management.
+Entity management API routes.
+CUSTOMIZATION: These routes manage your domain's primary entities
+(e.g., cases, service reports, patient records).
 """
 
 import uuid
@@ -8,114 +10,107 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import CurrentUser, LawyerOrAdmin
+from app.api.deps import CurrentUser, ManagerOrAdmin
 from app.db.supabase import CaseRepository, CaseDocumentRepository
-from app.models.case import (
-    Case, CaseCreate, CaseUpdate, CaseResponse, CaseWithDocuments,
-    CaseType, CaseStatus, CaseDocumentCreate
+from app.models.entity import (
+    Entity, EntityCreate, EntityUpdate, EntityResponse, EntityWithDocuments,
+    EntityType, EntityStatus, EntityDocumentCreate
 )
 
 
 router = APIRouter()
-case_repo = CaseRepository()
-case_doc_repo = CaseDocumentRepository()
+entity_repo = CaseRepository()
+entity_doc_repo = CaseDocumentRepository()
 
 
-@router.post("", response_model=CaseResponse, status_code=status.HTTP_201_CREATED)
-async def create_case(case_data: CaseCreate, current_user: LawyerOrAdmin):
-    case_dict = {
+@router.post("", response_model=EntityResponse, status_code=status.HTTP_201_CREATED)
+async def create_entity(entity_data: EntityCreate, current_user: ManagerOrAdmin):
+    entity_dict = {
         "id": str(uuid.uuid4()),
-        "case_name": case_data.case_name,
-        "case_number": case_data.case_number,
-        "case_type": case_data.case_type.value,
-        "status": case_data.status.value,
-        "client_name": case_data.client_name,
-        "opposing_party": case_data.opposing_party,
-        "attorney_id": case_data.attorney_id or current_user.id,
-        "estimated_value": float(case_data.estimated_value) if case_data.estimated_value else None,
-        "settlement_amount": float(case_data.settlement_amount) if case_data.settlement_amount else None,
-        "total_medical_expenses": float(case_data.total_medical_expenses) if case_data.total_medical_expenses else None,
-        "attorney_fees": float(case_data.attorney_fees) if case_data.attorney_fees else None,
-        "date_opened": case_data.date_opened.isoformat() if case_data.date_opened else None,
-        "date_closed": case_data.date_closed.isoformat() if case_data.date_closed else None,
-        "statute_deadline": case_data.statute_deadline.isoformat() if case_data.statute_deadline else None,
-        "next_court_date": case_data.next_court_date.isoformat() if case_data.next_court_date else None,
-        "notes": case_data.notes,
+        "name": entity_data.name,
+        "entity_number": entity_data.entity_number,
+        "entity_type": entity_data.entity_type.value,
+        "status": entity_data.status.value,
+        "owner_name": entity_data.owner_name,
+        "description": entity_data.description,
+        "owner_id": entity_data.owner_id or current_user.id,
+        "date_opened": entity_data.date_opened.isoformat() if entity_data.date_opened else None,
+        "date_closed": entity_data.date_closed.isoformat() if entity_data.date_closed else None,
+        "deadline": entity_data.deadline.isoformat() if entity_data.deadline else None,
+        "notes": entity_data.notes,
+        "metadata": entity_data.metadata,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
-    created = await case_repo.create(case_dict)
-    return CaseResponse(**created)
+    created = await entity_repo.create(entity_dict)
+    return EntityResponse(**created)
 
 
-@router.get("", response_model=list[CaseResponse])
-async def list_cases(
+@router.get("", response_model=list[EntityResponse])
+async def list_entities(
     current_user: CurrentUser,
-    status: Optional[CaseStatus] = None,
-    case_type: Optional[CaseType] = None,
-    client_name: Optional[str] = None,
+    entity_status: Optional[EntityStatus] = None,
+    entity_type: Optional[EntityType] = None,
+    owner_name: Optional[str] = None,
     limit: int = 100
 ):
-    cases = await case_repo.search(
-        status=status.value if status else None,
-        case_type=case_type.value if case_type else None,
-        client_name=client_name,
+    entities = await entity_repo.search(
+        status=entity_status.value if entity_status else None,
+        case_type=entity_type.value if entity_type else None,
+        client_name=owner_name,
         limit=limit
     )
-    return [CaseResponse(**c) for c in cases]
+    return [EntityResponse(**e) for e in entities]
 
 
-@router.get("/{case_id}", response_model=CaseWithDocuments)
-async def get_case(case_id: str, current_user: CurrentUser):
-    case = await case_repo.get_by_id(case_id)
-    if not case:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
-    docs = await case_doc_repo.get_documents_for_case(case_id)
-    return CaseWithDocuments(**case, documents=docs)
+@router.get("/{entity_id}", response_model=EntityWithDocuments)
+async def get_entity(entity_id: str, current_user: CurrentUser):
+    entity = await entity_repo.get_by_id(entity_id)
+    if not entity:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+    docs = await entity_doc_repo.get_documents_for_case(entity_id)
+    return EntityWithDocuments(**entity, documents=docs)
 
 
-@router.put("/{case_id}", response_model=CaseResponse)
-async def update_case(case_id: str, case_data: CaseUpdate, current_user: LawyerOrAdmin):
-    case = await case_repo.get_by_id(case_id)
-    if not case:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
-    update_data = case_data.model_dump(exclude_unset=True)
+@router.put("/{entity_id}", response_model=EntityResponse)
+async def update_entity(entity_id: str, entity_data: EntityUpdate, current_user: ManagerOrAdmin):
+    entity = await entity_repo.get_by_id(entity_id)
+    if not entity:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+    update_data = entity_data.model_dump(exclude_unset=True)
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     update_data["last_activity_date"] = datetime.now(timezone.utc).date().isoformat()
-    if "case_type" in update_data:
-        update_data["case_type"] = update_data["case_type"].value
-    if "status" in update_data:
+    if "entity_type" in update_data and update_data["entity_type"] is not None:
+        update_data["entity_type"] = update_data["entity_type"].value
+    if "status" in update_data and update_data["status"] is not None:
         update_data["status"] = update_data["status"].value
-    for field in ["estimated_value", "settlement_amount", "total_medical_expenses", "attorney_fees"]:
-        if field in update_data and update_data[field] is not None:
-            update_data[field] = float(update_data[field])
-    for field in ["date_opened", "date_closed", "statute_deadline", "next_court_date"]:
+    for field in ["date_opened", "date_closed", "deadline"]:
         if field in update_data and update_data[field] is not None:
             update_data[field] = update_data[field].isoformat()
-    updated = await case_repo.update(case_id, update_data)
-    return CaseResponse(**updated)
+    updated = await entity_repo.update(entity_id, update_data)
+    return EntityResponse(**updated)
 
 
-@router.delete("/{case_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_case(case_id: str, current_user: LawyerOrAdmin):
-    case = await case_repo.get_by_id(case_id)
-    if not case:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
-    await case_repo.delete(case_id)
+@router.delete("/{entity_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_entity(entity_id: str, current_user: ManagerOrAdmin):
+    entity = await entity_repo.get_by_id(entity_id)
+    if not entity:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+    await entity_repo.delete(entity_id)
 
 
-@router.post("/{case_id}/documents")
-async def link_document(case_id: str, doc_data: CaseDocumentCreate, current_user: LawyerOrAdmin):
-    case = await case_repo.get_by_id(case_id)
-    if not case:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
+@router.post("/{entity_id}/documents")
+async def link_document(entity_id: str, doc_data: EntityDocumentCreate, current_user: ManagerOrAdmin):
+    entity = await entity_repo.get_by_id(entity_id)
+    if not entity:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
     link = {
         "id": str(uuid.uuid4()),
-        "case_id": case_id,
+        "entity_id": entity_id,
         "document_id": doc_data.document_id,
         "document_role": doc_data.document_role.value,
         "extracted_data": {},
         "created_at": datetime.now(timezone.utc).isoformat()
     }
-    created = await case_doc_repo.create(link)
-    await case_repo.update(case_id, {"last_activity_date": datetime.now(timezone.utc).date().isoformat()})
+    created = await entity_doc_repo.create(link)
+    await entity_repo.update(entity_id, {"last_activity_date": datetime.now(timezone.utc).date().isoformat()})
     return created

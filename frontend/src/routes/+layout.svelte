@@ -11,7 +11,7 @@
     Bookmark,
     Settings,
     LogOut,
-    Scale,
+    Bot,
     Menu,
     X
   } from "lucide-svelte";
@@ -43,14 +43,14 @@
   {#if !isAuthPage && $isAuthenticated}
     <!-- Sidebar -->
     <aside 
-      class="flex flex-col w-64 bg-white dark:bg-legal-800 border-r border-legal-200 dark:border-legal-700 transition-all"
+      class="flex flex-col w-64 bg-white dark:bg-brand-800 border-r border-brand-200 dark:border-brand-700 transition-all"
       class:hidden={!sidebarOpen}
       class:md:flex={true}
     >
       <!-- Logo -->
-      <div class="flex items-center gap-2 px-4 py-4 border-b border-legal-200 dark:border-legal-700">
-        <Scale class="w-8 h-8 text-primary-600" />
-        <span class="text-lg font-semibold text-legal-900 dark:text-white">Legal RAG</span>
+      <div class="flex items-center gap-2 px-4 py-4 border-b border-brand-200 dark:border-brand-700">
+        <Bot class="w-8 h-8 text-primary-600" />
+        <span class="text-lg font-semibold text-brand-900 dark:text-white">RAG Starter Kit</span>
       </div>
 
       <!-- Navigation -->
@@ -68,7 +68,7 @@
       </nav>
 
       <!-- User section -->
-      <div class="p-4 border-t border-legal-200 dark:border-legal-700">
+      <div class="p-4 border-t border-brand-200 dark:border-brand-700">
         {#if $currentUser}
           <div class="flex items-center gap-3 mb-3">
             <div class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
@@ -77,10 +77,10 @@
               </span>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-legal-900 dark:text-white truncate">
+              <p class="text-sm font-medium text-brand-900 dark:text-white truncate">
                 {$currentUser.full_name}
               </p>
-              <p class="text-xs text-legal-500 dark:text-legal-400 capitalize">
+              <p class="text-xs text-brand-500 dark:text-brand-400 capitalize">
                 {$currentUser.role}
               </p>
             </div>
@@ -102,7 +102,7 @@
 
     <!-- Mobile menu button -->
     <button 
-      class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white dark:bg-legal-800 shadow-lg"
+      class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white dark:bg-brand-800 shadow-lg"
       on:click={() => sidebarOpen = !sidebarOpen}
     >
       {#if sidebarOpen}

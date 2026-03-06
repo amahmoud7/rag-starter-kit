@@ -1,5 +1,5 @@
 """
-API Dependencies - Authentication and common dependencies.
+API Dependencies - Authentication, authorization, and service injection.
 """
 
 from typing import Annotated
@@ -19,39 +19,34 @@ security = HTTPBearer()
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]
 ) -> User:
-    """
-    Get the current authenticated user from JWT token.
-    
-    Raises:
-        HTTPException: If token is invalid or user not found
-    """
+    """Get the current authenticated user from JWT token."""
     try:
         payload = verify_access_token(credentials.credentials)
         user_id = payload.get("sub")
-        
+
         if not user_id:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token payload"
             )
-        
+
         user_repo = UserRepository()
         user_data = await user_repo.get_by_id(user_id)
-        
+
         if not user_data:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="User not found"
             )
-        
+
         if not user_data.get("is_active", True):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User account is disabled"
             )
-        
+
         return User(**user_data)
-        
+
     except TokenExpiredError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -101,8 +96,38 @@ def require_permissions(*permissions: Permission):
     return permission_checker
 
 
+# --- Service dependency providers ---
+
+def get_rag_pipeline():
+    """Provide the RAG pipeline instance."""
+    from app.services.rag.pipeline import rag_pipeline
+    return rag_pipeline
+
+
+def get_claude_service():
+    """Provide the Claude LLM service instance."""
+    from app.services.llm.claude import claude_service
+    return claude_service
+
+
+def get_query_router():
+    """Provide the query router instance."""
+    from app.services.query.text_to_sql import query_router
+    return query_router
+
+
+def get_storage_service():
+    """Provide the configured storage backend."""
+    from app.config import settings
+    if settings.aws_s3_bucket and settings.aws_access_key_id:
+        from app.services.storage.s3 import S3StorageService
+        return S3StorageService()
+    from app.services.storage.local import LocalStorageService
+    return LocalStorageService()
+
+
 # Common type aliases for dependency injection
 CurrentUser = Annotated[User, Depends(get_current_user)]
 ActiveUser = Annotated[User, Depends(get_current_active_user)]
 AdminUser = Annotated[User, Depends(require_role(UserRole.ADMIN))]
-LawyerOrAdmin = Annotated[User, Depends(require_role(UserRole.ADMIN, UserRole.LAWYER))]
+ManagerOrAdmin = Annotated[User, Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))]

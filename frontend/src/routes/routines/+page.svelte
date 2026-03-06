@@ -45,7 +45,7 @@
 
 <div class="p-6">
   <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-legal-900 dark:text-white">Routines</h1>
+    <h1 class="text-2xl font-bold text-brand-900 dark:text-white">Routines</h1>
     <button on:click={() => showCreate = true} class="btn-primary">
       <Plus class="w-4 h-4 mr-2" />
       New Routine
@@ -53,12 +53,12 @@
   </div>
 
   {#if loading}
-    <div class="text-center py-12"><p class="text-legal-500">Loading routines...</p></div>
+    <div class="text-center py-12"><p class="text-brand-500">Loading routines...</p></div>
   {:else if routines.length === 0}
     <div class="text-center py-12">
-      <Calendar class="w-12 h-12 mx-auto text-legal-300 mb-4" />
-      <p class="text-legal-500">No routines configured</p>
-      <p class="text-sm text-legal-400 mt-2">Create automated queries that run on a schedule</p>
+      <Calendar class="w-12 h-12 mx-auto text-brand-300 mb-4" />
+      <p class="text-brand-500">No routines configured</p>
+      <p class="text-sm text-brand-400 mt-2">Create automated queries that run on a schedule</p>
     </div>
   {:else}
     <div class="grid gap-4">
@@ -66,9 +66,9 @@
         <div class="card p-4">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-legal-900 dark:text-white">{routine.name}</h3>
-              <p class="text-sm text-legal-500 mt-1">{routine.query}</p>
-              <div class="flex items-center gap-4 mt-2 text-xs text-legal-400">
+              <h3 class="font-medium text-brand-900 dark:text-white">{routine.name}</h3>
+              <p class="text-sm text-brand-500 mt-1">{routine.query}</p>
+              <div class="flex items-center gap-4 mt-2 text-xs text-brand-400">
                 <span class="flex items-center gap-1">
                   <Clock class="w-3 h-3" />
                   {routine.schedule_type} at {routine.schedule_time || "N/A"}
@@ -90,20 +90,20 @@
 
 {#if showCreate}
   <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" on:click|self={() => showCreate = false}>
-    <div class="bg-white dark:bg-legal-800 rounded-xl p-6 w-full max-w-lg">
-      <h2 class="text-xl font-bold text-legal-900 dark:text-white mb-4">Create Routine</h2>
+    <div class="bg-white dark:bg-brand-800 rounded-xl p-6 w-full max-w-lg">
+      <h2 class="text-xl font-bold text-brand-900 dark:text-white mb-4">Create Routine</h2>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">Name</label>
-          <input type="text" bind:value={newRoutine.name} class="input" placeholder="Weekly case review" />
+          <label class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">Name</label>
+          <input type="text" bind:value={newRoutine.name} class="input" placeholder="Weekly document review" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">Query</label>
-          <textarea bind:value={newRoutine.query} class="input" rows="3" placeholder="Show all cases where..."></textarea>
+          <label class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">Query</label>
+          <textarea bind:value={newRoutine.query} class="input" rows="3" placeholder="Show all documents where..."></textarea>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">Schedule</label>
+            <label class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">Schedule</label>
             <select bind:value={newRoutine.schedule_type} class="input">
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -111,7 +111,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">Time</label>
+            <label class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">Time</label>
             <input type="time" bind:value={newRoutine.schedule_time} class="input" />
           </div>
         </div>

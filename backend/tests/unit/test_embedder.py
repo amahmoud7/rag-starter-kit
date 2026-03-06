@@ -18,7 +18,8 @@ class TestEmbeddingService:
             mock.return_value = model_instance
             yield model_instance
 
-    def test_embed_single_text(self, mock_model):
+    @pytest.mark.asyncio
+    async def test_embed_single_text(self, mock_model):
         """Test embedding a single text."""
         from app.services.rag.embedder import EmbeddingService
 
@@ -26,13 +27,14 @@ class TestEmbeddingService:
         EmbeddingService._model = None
 
         embedder = EmbeddingService()
-        result = embedder.embed_text("Sample legal text")
+        result = await embedder.embed_text("Sample text")
 
         assert isinstance(result, list)
         assert len(result) == 384
         mock_model.encode.assert_called_once()
 
-    def test_embed_batch_texts(self, mock_model):
+    @pytest.mark.asyncio
+    async def test_embed_batch_texts(self, mock_model):
         """Test embedding multiple texts in batch."""
         from app.services.rag.embedder import EmbeddingService
 
@@ -43,19 +45,20 @@ class TestEmbeddingService:
 
         embedder = EmbeddingService()
         texts = ["First text", "Second text"]
-        result = embedder.embed_batch(texts)
+        result = await embedder.embed_batch(texts)
 
         assert len(result) == 2
         assert all(len(emb) == 384 for emb in result)
 
-    def test_embed_empty_batch(self, mock_model):
+    @pytest.mark.asyncio
+    async def test_embed_empty_batch(self, mock_model):
         """Test embedding empty batch returns empty list."""
         from app.services.rag.embedder import EmbeddingService
 
         EmbeddingService._model = None
 
         embedder = EmbeddingService()
-        result = embedder.embed_batch([])
+        result = await embedder.embed_batch([])
 
         assert result == []
         mock_model.encode.assert_not_called()
@@ -67,7 +70,7 @@ class TestEmbeddingService:
         EmbeddingService._model = None
 
         embedder = EmbeddingService()
-        dim = embedder.get_dimension()
+        dim = embedder.dimension
 
         assert dim == 384
 
@@ -79,7 +82,7 @@ class TestEmbeddingService:
 
         embedder = EmbeddingService()
         # Model should not be loaded yet
-        # Access the model property
-        _ = embedder.model
+        # Access the model via get_model()
+        _ = embedder.get_model()
         # Now it should be loaded
         assert EmbeddingService._model is not None

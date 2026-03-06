@@ -1,13 +1,13 @@
 """
-Custom exceptions for the Legal RAG system.
+Custom exceptions for the RAG system.
 Provides consistent error handling across the application.
 """
 
 from typing import Any
 
 
-class LegalRAGException(Exception):
-    """Base exception for all Legal RAG errors."""
+class RAGException(Exception):
+    """Base exception for all RAG system errors."""
     
     def __init__(self, message: str, details: dict[str, Any] | None = None):
         self.message = message
@@ -16,7 +16,7 @@ class LegalRAGException(Exception):
 
 
 # Authentication Exceptions
-class AuthenticationError(LegalRAGException):
+class AuthenticationError(RAGException):
     """Raised when authentication fails."""
     pass
 
@@ -44,7 +44,7 @@ class UserAlreadyExistsError(AuthenticationError):
 
 
 # Document Exceptions
-class DocumentError(LegalRAGException):
+class DocumentError(RAGException):
     """Base exception for document-related errors."""
     pass
 
@@ -87,7 +87,7 @@ class FileSizeLimitError(DocumentError):
 
 
 # RAG Pipeline Exceptions
-class RAGError(LegalRAGException):
+class RAGError(RAGException):
     """Base exception for RAG pipeline errors."""
     pass
 
@@ -117,7 +117,7 @@ class LLMError(RAGError):
 
 
 # Chat Exceptions
-class ChatError(LegalRAGException):
+class ChatError(RAGException):
     """Base exception for chat-related errors."""
     pass
 
@@ -137,7 +137,7 @@ class ChatAccessDeniedError(ChatError):
 
 
 # Routine Exceptions
-class RoutineError(LegalRAGException):
+class RoutineError(RAGException):
     """Base exception for routine-related errors."""
     pass
 
@@ -160,7 +160,7 @@ class RoutineExecutionError(RoutineError):
 
 
 # Case Exceptions
-class CaseError(LegalRAGException):
+class CaseError(RAGException):
     """Base exception for case-related errors."""
     pass
 
@@ -173,7 +173,7 @@ class CaseNotFoundError(CaseError):
 
 
 # Query Exceptions
-class QueryError(LegalRAGException):
+class QueryError(RAGException):
     """Base exception for query-related errors."""
     pass
 
@@ -193,7 +193,7 @@ class SQLExecutionError(QueryError):
 
 
 # Storage Exceptions
-class StorageError(LegalRAGException):
+class StorageError(RAGException):
     """Base exception for storage-related errors."""
     pass
 

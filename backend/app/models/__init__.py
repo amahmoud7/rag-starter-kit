@@ -4,7 +4,7 @@ from app.models.document import Document, DocumentCreate, DocumentResponse, Docu
 from app.models.chat import Chat, ChatCreate, ChatResponse, Message, MessageCreate, MessageResponse
 from app.models.routine import Routine, RoutineCreate, RoutineUpdate, RoutineResponse, RoutineExecution
 from app.models.prompt import SavedPrompt, PromptCreate, PromptUpdate, PromptResponse
-from app.models.case import Case, CaseCreate, CaseUpdate, CaseResponse, CaseDocument
+from app.models.entity import Entity, EntityCreate, EntityUpdate, EntityResponse, EntityDocument
 
 __all__ = [
     "User", "UserCreate", "UserUpdate", "UserResponse",
@@ -12,5 +12,5 @@ __all__ = [
     "Chat", "ChatCreate", "ChatResponse", "Message", "MessageCreate", "MessageResponse",
     "Routine", "RoutineCreate", "RoutineUpdate", "RoutineResponse", "RoutineExecution",
     "SavedPrompt", "PromptCreate", "PromptUpdate", "PromptResponse",
-    "Case", "CaseCreate", "CaseUpdate", "CaseResponse", "CaseDocument",
+    "Entity", "EntityCreate", "EntityUpdate", "EntityResponse", "EntityDocument",
 ]

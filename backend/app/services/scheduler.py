@@ -9,9 +9,12 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
+import logging
+
 from app.config import settings
 from app.models.routine import ScheduleType
 
+logger = logging.getLogger(__name__)
 
 _scheduler: AsyncIOScheduler | None = None
 
@@ -19,10 +22,10 @@ _scheduler: AsyncIOScheduler | None = None
 async def init_scheduler() -> None:
     """Initialize the scheduler."""
     global _scheduler
-    
+
     _scheduler = AsyncIOScheduler(timezone=settings.scheduler_timezone)
     _scheduler.start()
-    print(f"Scheduler initialized with timezone: {settings.scheduler_timezone}")
+    logger.info("Scheduler initialized with timezone: %s", settings.scheduler_timezone)
 
 
 async def shutdown_scheduler() -> None:
@@ -30,7 +33,7 @@ async def shutdown_scheduler() -> None:
     global _scheduler
     if _scheduler:
         _scheduler.shutdown(wait=False)
-        print("Scheduler shutdown complete")
+        logger.info("Scheduler shutdown complete")
 
 
 def get_scheduler() -> AsyncIOScheduler:

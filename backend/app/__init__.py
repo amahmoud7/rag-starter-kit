@@ -1,1 +1,1 @@
-# Legal RAG Backend Application
+# RAG Starter Kit Backend

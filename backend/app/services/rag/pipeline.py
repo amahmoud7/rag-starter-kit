@@ -9,7 +9,7 @@ from app.config import settings
 from app.db.vector_db import PineconeRepository
 from app.db.supabase import DocumentRepository
 from app.services.rag.processor import DocumentProcessor
-from app.services.rag.chunker import LegalChunker
+from app.services.rag.chunker import DocumentChunker
 from app.services.rag.embedder import embedding_service
 from app.services.rag.retriever import retriever_service
 from app.services.rag.reranker import reranker_service
@@ -23,7 +23,7 @@ class RAGPipeline:
     
     def __init__(self):
         self.processor = DocumentProcessor()
-        self.chunker = LegalChunker()
+        self.chunker = DocumentChunker()
         self.pinecone = PineconeRepository()
         self.doc_repo = DocumentRepository()
     

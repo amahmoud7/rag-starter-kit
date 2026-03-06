@@ -42,10 +42,12 @@ async def register(user_data: UserCreate):
             detail="Email already registered"
         )
     
+    # Force default role — never trust client-provided role on registration
+    from app.core.permissions import UserRole
     user_dict = {
         "email": user_data.email,
         "full_name": user_data.full_name,
-        "role": user_data.role.value,
+        "role": UserRole.USER.value,
         "password_hash": hash_password(user_data.password),
         "is_active": True,
         "created_at": datetime.now(timezone.utc).isoformat()

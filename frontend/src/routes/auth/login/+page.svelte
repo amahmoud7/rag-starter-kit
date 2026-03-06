@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { auth } from "$stores/auth";
-  import { Scale, Mail, Lock } from "lucide-svelte";
+  import { Bot, Mail, Lock } from "lucide-svelte";
 
   let email = "";
   let password = "";
@@ -28,12 +28,12 @@
     <!-- Header -->
     <div class="text-center">
       <div class="flex justify-center">
-        <Scale class="w-12 h-12 text-primary-600" />
+        <Bot class="w-12 h-12 text-primary-600" />
       </div>
-      <h2 class="mt-4 text-3xl font-bold text-legal-900 dark:text-white">
-        Legal RAG System
+      <h2 class="mt-4 text-3xl font-bold text-brand-900 dark:text-white">
+        RAG Starter Kit
       </h2>
-      <p class="mt-2 text-sm text-legal-600 dark:text-legal-400">
+      <p class="mt-2 text-sm text-brand-600 dark:text-brand-400">
         Sign in to your account
       </p>
     </div>
@@ -48,11 +48,11 @@
 
       <div class="space-y-4">
         <div>
-          <label for="email" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="email" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Email address
           </label>
           <div class="relative">
-            <Mail class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <Mail class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input
               id="email"
               type="email"
@@ -65,11 +65,11 @@
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="password" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Password
           </label>
           <div class="relative">
-            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input
               id="password"
               type="password"
@@ -94,7 +94,7 @@
         {/if}
       </button>
 
-      <p class="text-center text-sm text-legal-600 dark:text-legal-400">
+      <p class="text-center text-sm text-brand-600 dark:text-brand-400">
         Don't have an account?
         <a href="/auth/register" class="font-medium text-primary-600 hover:text-primary-500">
           Register

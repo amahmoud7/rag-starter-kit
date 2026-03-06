@@ -52,7 +52,7 @@
 
 <div class="h-full flex">
   <!-- Chat list sidebar -->
-  <div class="w-64 border-r border-legal-200 dark:border-legal-700 flex flex-col">
+  <div class="w-64 border-r border-brand-200 dark:border-brand-700 flex flex-col">
     <div class="p-4">
       <button on:click={handleNewChat} class="btn-primary w-full">
         <Plus class="w-4 h-4 mr-2" />
@@ -63,21 +63,21 @@
     <div class="flex-1 overflow-y-auto">
       {#each $chatStore.chats as chat}
         <button
-          class="w-full px-4 py-3 text-left hover:bg-legal-50 dark:hover:bg-legal-700 border-b border-legal-100 dark:border-legal-700 group {$chatStore.currentChat?.id === chat.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}"
+          class="w-full px-4 py-3 text-left hover:bg-brand-50 dark:hover:bg-brand-700 border-b border-brand-100 dark:border-brand-700 group {$chatStore.currentChat?.id === chat.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}"
           on:click={() => handleSelectChat(chat)}
         >
           <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-legal-900 dark:text-white truncate">
+            <span class="text-sm font-medium text-brand-900 dark:text-white truncate">
               {chat.title || "New Chat"}
             </span>
             <button
-              class="opacity-0 group-hover:opacity-100 text-legal-400 hover:text-red-500"
+              class="opacity-0 group-hover:opacity-100 text-brand-400 hover:text-red-500"
               on:click|stopPropagation={() => handleDeleteChat(chat.id)}
             >
               <Trash2 class="w-4 h-4" />
             </button>
           </div>
-          <span class="text-xs text-legal-500">
+          <span class="text-xs text-brand-500">
             {formatDate(chat.created_at)}
           </span>
         </button>
@@ -92,17 +92,17 @@
       <div bind:this={messagesContainer} class="flex-1 overflow-y-auto p-4 space-y-4">
         {#each $chatStore.currentChat.messages || [] as message}
           <div class="flex {message.role === 'user' ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-2xl {message.role === 'user' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-legal-700 border border-legal-200 dark:border-legal-600'} rounded-lg px-4 py-3">
+            <div class="max-w-2xl {message.role === 'user' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-brand-700 border border-brand-200 dark:border-brand-600'} rounded-lg px-4 py-3">
               <p class="whitespace-pre-wrap">{message.content}</p>
               
               <!-- Sources -->
               {#if message.sources?.length}
-                <div class="mt-3 pt-3 border-t {message.role === 'user' ? 'border-primary-500' : 'border-legal-200 dark:border-legal-600'}">
-                  <p class="text-xs font-medium mb-2 {message.role === 'user' ? 'text-primary-200' : 'text-legal-500'}">
+                <div class="mt-3 pt-3 border-t {message.role === 'user' ? 'border-primary-500' : 'border-brand-200 dark:border-brand-600'}">
+                  <p class="text-xs font-medium mb-2 {message.role === 'user' ? 'text-primary-200' : 'text-brand-500'}">
                     Sources:
                   </p>
                   {#each message.sources as source}
-                    <div class="flex items-center gap-2 text-xs {message.role === 'user' ? 'text-primary-200' : 'text-legal-500'}">
+                    <div class="flex items-center gap-2 text-xs {message.role === 'user' ? 'text-primary-200' : 'text-brand-500'}">
                       <FileText class="w-3 h-3" />
                       {source.document_name}
                     </div>
@@ -132,7 +132,7 @@
                     </tbody>
                   </table>
                   {#if message.query_result.total_count > 10}
-                    <p class="text-xs text-legal-500 mt-2">
+                    <p class="text-xs text-brand-500 mt-2">
                       Showing 10 of {message.query_result.total_count} results
                     </p>
                   {/if}
@@ -144,8 +144,8 @@
         
         {#if $chatStore.sending}
           <div class="flex justify-start">
-            <div class="bg-white dark:bg-legal-700 rounded-lg px-4 py-3 border border-legal-200 dark:border-legal-600">
-              <div class="flex items-center gap-2 text-legal-500">
+            <div class="bg-white dark:bg-brand-700 rounded-lg px-4 py-3 border border-brand-200 dark:border-brand-600">
+              <div class="flex items-center gap-2 text-brand-500">
                 <div class="animate-pulse">Thinking...</div>
               </div>
             </div>
@@ -154,7 +154,7 @@
       </div>
 
       <!-- Input -->
-      <div class="border-t border-legal-200 dark:border-legal-700 p-4">
+      <div class="border-t border-brand-200 dark:border-brand-700 p-4">
         <div class="flex gap-2">
           <textarea
             bind:value={messageInput}
@@ -175,7 +175,7 @@
     {:else}
       <div class="flex-1 flex items-center justify-center">
         <div class="text-center">
-          <p class="text-legal-500 dark:text-legal-400 mb-4">
+          <p class="text-brand-500 dark:text-brand-400 mb-4">
             Select a chat or start a new conversation
           </p>
           <button on:click={handleNewChat} class="btn-primary">

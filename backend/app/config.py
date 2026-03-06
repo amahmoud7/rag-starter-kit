@@ -3,6 +3,8 @@ Application configuration management.
 Loads settings from environment variables with validation.
 """
 
+import logging
+import sys
 from functools import lru_cache
 from typing import Literal
 
@@ -21,14 +23,19 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = "Legal RAG System"
+    app_name: str = "RAG Starter Kit"
     app_version: str = "1.0.0"
     debug: bool = False
     environment: Literal["development", "staging", "production"] = "development"
+    log_level: str = "INFO"
 
     # API
-    api_prefix: str = "/api"
+    api_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(default=["http://localhost:5173", "http://localhost:3000"])
+
+    # Rate Limiting
+    rate_limit_per_minute: int = 60
+    rate_limit_burst: int = 10
 
     # Authentication
     jwt_secret: str = Field(default="change-me-in-production")
@@ -43,8 +50,10 @@ class Settings(BaseSettings):
 
     # Pinecone
     pinecone_api_key: str = Field(default="")
-    pinecone_index: str = Field(default="legal-rag")
+    pinecone_index: str = Field(default="rag-starter")
     pinecone_environment: str = Field(default="")
+    pinecone_cloud: str = Field(default="aws")
+    pinecone_region: str = Field(default="us-east-1")
 
     # LLM Providers
     anthropic_api_key: str = Field(default="")
@@ -84,3 +93,23 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
+
+
+def setup_logging() -> None:
+    """Configure structured logging for the application."""
+    log_format = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+    log_level = getattr(logging, settings.log_level.upper(), logging.INFO)
+
+    logging.basicConfig(
+        level=log_level,
+        format=log_format,
+        datefmt="%Y-%m-%d %H:%M:%S",
+        stream=sys.stdout,
+        force=True,
+    )
+
+    # Quiet noisy third-party loggers
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    logging.getLogger("sentence_transformers").setLevel(logging.WARNING)

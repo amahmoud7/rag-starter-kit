@@ -1,5 +1,6 @@
 {
-  "name": "legal-rag-frontend",
+  "name": "rag-starter-kit",
+  "description": "RAG Starter Kit frontend",
   "version": "1.0.0",
   "private": true,
   "scripts": {

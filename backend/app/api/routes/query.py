@@ -1,5 +1,5 @@
 """
-Query API routes for LOIS-style structured queries.
+Query API routes for structured and document-based queries.
 """
 
 from fastapi import APIRouter, HTTPException, status

@@ -7,7 +7,7 @@ import anthropic
 
 from app.config import settings
 from app.core.exceptions import LLMError
-from app.services.llm.prompts import LEGAL_ASSISTANT_SYSTEM_PROMPT
+from app.services.llm.prompts import ASSISTANT_SYSTEM_PROMPT
 
 
 class ClaudeService:
@@ -45,7 +45,7 @@ class ClaudeService:
         Returns:
             Generated response text
         """
-        system = system_prompt or LEGAL_ASSISTANT_SYSTEM_PROMPT
+        system = system_prompt or ASSISTANT_SYSTEM_PROMPT
         
         if context:
             user_message = f"""Based on the following document excerpts, please answer the question.
@@ -92,7 +92,7 @@ Please provide a comprehensive answer based on the documents. Cite specific sect
         Returns:
             Generated response text
         """
-        system = system_prompt or LEGAL_ASSISTANT_SYSTEM_PROMPT
+        system = system_prompt or ASSISTANT_SYSTEM_PROMPT
         
         try:
             response = await self.client.messages.create(
@@ -129,7 +129,7 @@ Please provide a comprehensive answer based on the documents. Cite specific sect
         Yields:
             Response text chunks
         """
-        system = system_prompt or LEGAL_ASSISTANT_SYSTEM_PROMPT
+        system = system_prompt or ASSISTANT_SYSTEM_PROMPT
         
         if context:
             user_message = f"""Based on the following document excerpts, please answer the question.
@@ -163,22 +163,23 @@ Please provide a comprehensive answer based on the documents. Cite specific sect
         analysis_type: str = "summary"
     ) -> str:
         """
-        Analyze a legal document.
-        
+        Analyze a document.
+
         Args:
             document_text: Full document text
-            analysis_type: Type of analysis (summary, key_terms, risks, etc.)
-            
+            analysis_type: Type of analysis (summary, key_terms, entities, etc.)
+
         Returns:
             Analysis result
         """
+        # CUSTOMIZATION: Add domain-specific analysis types here
         prompts = {
-            "summary": "Provide a concise summary of this legal document, highlighting key points and obligations.",
-            "key_terms": "Extract and explain the key terms and definitions from this legal document.",
-            "risks": "Identify potential risks and liabilities in this legal document.",
-            "parties": "Identify all parties mentioned and their roles in this document.",
+            "summary": "Provide a concise summary of this document, highlighting key points.",
+            "key_terms": "Extract and explain the key terms and definitions from this document.",
+            "entities": "Identify all people, organizations, and key entities mentioned in this document.",
             "dates": "Extract all important dates, deadlines, and time periods from this document.",
-            "obligations": "List all obligations and responsibilities for each party in this document."
+            "action_items": "List all action items, obligations, and next steps from this document.",
+            "metrics": "Extract all numerical data, metrics, and measurements from this document."
         }
         
         prompt = prompts.get(analysis_type, prompts["summary"])

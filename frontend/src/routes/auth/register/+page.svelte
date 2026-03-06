@@ -1,13 +1,13 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { auth } from "$stores/auth";
-  import { Scale, Mail, Lock, User } from "lucide-svelte";
+  import { Bot, Mail, Lock, User } from "lucide-svelte";
 
   let email = "";
   let password = "";
   let confirmPassword = "";
   let fullName = "";
-  let role = "paralegal";
+  let role = "user";
   let error = "";
   let loading = false;
 
@@ -35,13 +35,13 @@
   <div class="max-w-md w-full space-y-8">
     <div class="text-center">
       <div class="flex justify-center">
-        <Scale class="w-12 h-12 text-primary-600" />
+        <Bot class="w-12 h-12 text-primary-600" />
       </div>
-      <h2 class="mt-4 text-3xl font-bold text-legal-900 dark:text-white">
+      <h2 class="mt-4 text-3xl font-bold text-brand-900 dark:text-white">
         Create Account
       </h2>
-      <p class="mt-2 text-sm text-legal-600 dark:text-legal-400">
-        Register for Legal RAG System
+      <p class="mt-2 text-sm text-brand-600 dark:text-brand-400">
+        Register for RAG Starter Kit
       </p>
     </div>
 
@@ -54,51 +54,51 @@
 
       <div class="space-y-4">
         <div>
-          <label for="name" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="name" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Full Name
           </label>
           <div class="relative">
-            <User class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <User class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input id="name" type="text" bind:value={fullName} required class="input pl-10" placeholder="John Doe" />
           </div>
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="email" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Email address
           </label>
           <div class="relative">
-            <Mail class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <Mail class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input id="email" type="email" bind:value={email} required class="input pl-10" placeholder="you@example.com" />
           </div>
         </div>
 
         <div>
-          <label for="role" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="role" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Role
           </label>
           <select id="role" bind:value={role} class="input">
-            <option value="paralegal">Paralegal</option>
-            <option value="lawyer">Lawyer</option>
+            <option value="user">User</option>
+            <option value="manager">Manager</option>
           </select>
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="password" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Password
           </label>
           <div class="relative">
-            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input id="password" type="password" bind:value={password} required minlength="8" class="input pl-10" placeholder="Min 8 characters" />
           </div>
         </div>
 
         <div>
-          <label for="confirm" class="block text-sm font-medium text-legal-700 dark:text-legal-300 mb-1">
+          <label for="confirm" class="block text-sm font-medium text-brand-700 dark:text-brand-300 mb-1">
             Confirm Password
           </label>
           <div class="relative">
-            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-legal-400" />
+            <Lock class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-400" />
             <input id="confirm" type="password" bind:value={confirmPassword} required class="input pl-10" placeholder="Confirm password" />
           </div>
         </div>
@@ -108,7 +108,7 @@
         {#if loading}Creating account...{:else}Create Account{/if}
       </button>
 
-      <p class="text-center text-sm text-legal-600 dark:text-legal-400">
+      <p class="text-center text-sm text-brand-600 dark:text-brand-400">
         Already have an account?
         <a href="/auth/login" class="font-medium text-primary-600 hover:text-primary-500">Sign in</a>
       </p>

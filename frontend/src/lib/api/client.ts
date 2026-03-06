@@ -1,6 +1,6 @@
-// API Client for Legal RAG Backend
+// API Client for RAG Starter Kit Backend
 
-const API_BASE = import.meta.env.VITE_API_URL || "/api";
+const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";
 
 interface RequestOptions {
   method?: string;
@@ -51,7 +51,7 @@ class ApiClient {
     });
   }
 
-  async register(email: string, password: string, fullName: string, role: string = "paralegal") {
+  async register(email: string, password: string, fullName: string, role: string = "user") {
     return this.request("/auth/register", {
       method: "POST",
       body: { email, password, full_name: fullName, role },
@@ -134,7 +134,7 @@ class ApiClient {
     });
   }
 
-  // Query (LOIS-style)
+  // Query
   async executeQuery(query: string, documentIds?: string[]) {
     return this.request("/query", {
       method: "POST",
@@ -142,22 +142,22 @@ class ApiClient {
     });
   }
 
-  // Cases
-  async listCases(params?: { status?: string; case_type?: string }) {
+  // Collections
+  async listCollections(params?: { status?: string; collection_type?: string }) {
     const query = params ? "?" + new URLSearchParams(params as any).toString() : "";
-    return this.request<any[]>(`/cases${query}`);
+    return this.request<any[]>(`/collections${query}`);
   }
 
-  async getCase(caseId: string) {
-    return this.request(`/cases/${caseId}`);
+  async getCollection(collectionId: string) {
+    return this.request(`/collections/${collectionId}`);
   }
 
-  async createCase(data: any) {
-    return this.request("/cases", { method: "POST", body: data });
+  async createCollection(data: any) {
+    return this.request("/collections", { method: "POST", body: data });
   }
 
-  async updateCase(caseId: string, data: any) {
-    return this.request(`/cases/${caseId}`, { method: "PUT", body: data });
+  async updateCollection(collectionId: string, data: any) {
+    return this.request(`/collections/${collectionId}`, { method: "PUT", body: data });
   }
 
   // Routines

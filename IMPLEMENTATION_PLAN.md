@@ -1,6 +1,36 @@
-# Legal RAG System Implementation Plan
+# RAG Starter Kit — Implementation Plan
 
-## Project: LOIS-Style Legal Document Assistant for Law Firm
+> **Note**: This document was the original architectural specification for LegalSense.
+> It has been preserved as an architectural reference. The codebase has since been
+> refactored into a domain-agnostic starter kit. See README.md and CUSTOMIZATION.md
+> for current documentation.
+
+## Implementation Status
+
+| Component | Status |
+|-----------|--------|
+| FastAPI backend structure | Implemented |
+| Authentication (JWT + RBAC) | Implemented |
+| RAG pipeline (chunk → embed → retrieve → rerank) | Implemented |
+| Claude API integration + streaming | Implemented |
+| Document upload + processing (PDF/DOCX/TXT) | Implemented |
+| Text-to-SQL query routing | Implemented |
+| Entity extraction from documents | Implemented |
+| Chat with source citations | Implemented |
+| Saved prompts & routines | Implemented |
+| SvelteKit frontend (all pages) | Implemented |
+| Local + S3 storage backends | Implemented |
+| Rate limiting | Implemented |
+| Structured logging | Implemented |
+| API versioning (/api/v1) | Implemented |
+| Health checks with dependency status | Implemented |
+| OpenAI integration | Framework only (not wired) |
+| Email notifications | Not implemented |
+| Full E2E test suite | Not implemented |
+
+---
+
+## Original Project Spec
 
 ---
 

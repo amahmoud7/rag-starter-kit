@@ -15,6 +15,6 @@
 
 <div class="h-full flex items-center justify-center">
   <div class="animate-pulse">
-    <p class="text-legal-500">Loading...</p>
+    <p class="text-brand-500">Loading...</p>
   </div>
 </div>

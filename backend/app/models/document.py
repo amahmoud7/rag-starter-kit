@@ -10,17 +10,19 @@ from pydantic import BaseModel, Field
 
 
 class DocumentType(str, Enum):
-    """Types of legal documents."""
-    CONTRACT = "contract"
-    CASE_FILE = "case_file"
-    CORPORATE = "corporate"
-    COMPLIANCE = "compliance"
+    """
+    Types of documents.
+    CUSTOMIZATION: Replace with your domain's document categories.
+    Examples:
+      - Legal: contract, case_file, brief, motion
+      - Service: service_report, maintenance_manual, technical_bulletin
+      - Medical: patient_record, lab_result, prescription
+    """
+    REPORT = "report"
+    MANUAL = "manual"
+    REFERENCE = "reference"
     CORRESPONDENCE = "correspondence"
-    MEMO = "memo"
-    BRIEF = "brief"
-    MOTION = "motion"
-    PLEADING = "pleading"
-    DISCOVERY = "discovery"
+    FORM = "form"
     OTHER = "other"
 
 
@@ -37,14 +39,11 @@ class DocumentMetadata(BaseModel):
     title: Optional[str] = None
     author: Optional[str] = None
     created_date: Optional[datetime] = None
-    parties: list[str] = Field(default_factory=list)
-    case_number: Optional[str] = None
-    client_name: Optional[str] = None
-    opposing_party: Optional[str] = None
     keywords: list[str] = Field(default_factory=list)
     page_count: Optional[int] = None
     word_count: Optional[int] = None
     language: str = "en"
+    # CUSTOMIZATION: Add domain-specific metadata fields
     custom_fields: dict[str, Any] = Field(default_factory=dict)
 
 

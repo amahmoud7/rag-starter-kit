@@ -14,7 +14,7 @@ class UserBase(BaseModel):
     """Base user model with common fields."""
     email: EmailStr
     full_name: str = Field(..., min_length=1, max_length=255)
-    role: UserRole = UserRole.PARALEGAL
+    role: UserRole = UserRole.USER
 
 
 class UserCreate(UserBase):

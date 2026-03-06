@@ -2,6 +2,7 @@
 Document upload and management API routes.
 """
 
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -9,17 +10,16 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, status, UploadFile, File, Form, BackgroundTasks
 
-from app.api.deps import CurrentUser
+from app.api.deps import CurrentUser, get_storage_service
 from app.config import settings
-from app.core.exceptions import FileSizeLimitError, UnsupportedDocumentTypeError
 from app.db.supabase import DocumentRepository
-from app.services.storage.local import local_storage
 from app.services.rag.pipeline import rag_pipeline
-from app.services.extraction.case_extractor import case_extractor
+from app.services.extraction.entity_extractor import entity_extractor
 from app.models.document import (
     Document, DocumentCreate, DocumentResponse, DocumentType, DocumentStatus
 )
 
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 doc_repo = DocumentRepository()
@@ -37,16 +37,15 @@ MIME_TYPES = {
 async def process_document_background(document_id: str, file_path: str, document_type: str, user_id: str):
     """Background task to process and index a document."""
     try:
-        # Index in RAG pipeline
         await rag_pipeline.index_document(document_id, file_path, document_type)
-        
-        # Extract case data
+
         from app.services.rag.processor import DocumentProcessor
         processor = DocumentProcessor()
         text, _ = await processor.process(file_path)
-        await case_extractor.process_document(document_id, text, user_id)
-        
+        await entity_extractor.process_document(document_id, text, user_id)
+
     except Exception as e:
+        logger.error("Background processing failed for document %s: %s", document_id, e)
         await doc_repo.update(document_id, {
             "status": DocumentStatus.FAILED.value,
             "metadata": {"error": str(e)}
@@ -63,36 +62,33 @@ async def upload_document(
     tags: str = Form("")
 ):
     """Upload a new document."""
-    # Validate file extension
     filename = file.filename or "unknown"
     ext = os.path.splitext(filename)[1].lower()
-    
+
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported file type. Allowed: {', '.join(ALLOWED_EXTENSIONS)}"
         )
-    
-    # Check file size
+
     content = await file.read()
     size_mb = len(content) / (1024 * 1024)
-    
+
     if size_mb > settings.max_upload_size_mb:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"File size {size_mb:.1f}MB exceeds limit of {settings.max_upload_size_mb}MB"
         )
-    
-    # Reset file position
+
     await file.seek(0)
-    
-    # Save file locally
-    file_path = await local_storage.save_file(file.file, filename, current_user.id)
-    
-    # Create document record
+
+    # Save file using the configured storage backend
+    storage = get_storage_service()
+    file_path = await storage.save(file.file, filename, MIME_TYPES.get(ext, ""))
+
     document_id = str(uuid.uuid4())
     tag_list = [t.strip() for t in tags.split(",") if t.strip()]
-    
+
     doc_data = {
         "id": document_id,
         "name": filename,
@@ -108,10 +104,9 @@ async def upload_document(
         "chunk_count": 0,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
-    
+
     created = await doc_repo.create(doc_data)
-    
-    # Process in background
+
     background_tasks.add_task(
         process_document_background,
         document_id,
@@ -119,7 +114,7 @@ async def upload_document(
         document_type.value,
         current_user.id
     )
-    
+
     return DocumentResponse(**created)
 
 
@@ -127,7 +122,7 @@ async def upload_document(
 async def list_documents(
     current_user: CurrentUser,
     document_type: Optional[DocumentType] = None,
-    status: Optional[DocumentStatus] = None,
+    doc_status: Optional[DocumentStatus] = None,
     limit: int = 100,
     offset: int = 0
 ):
@@ -135,7 +130,7 @@ async def list_documents(
     docs = await doc_repo.get_by_user(
         current_user.id,
         document_type=document_type.value if document_type else None,
-        status=status.value if status else None,
+        status=doc_status.value if doc_status else None,
         limit=limit,
         offset=offset
     )
@@ -146,13 +141,13 @@ async def list_documents(
 async def get_document(document_id: str, current_user: CurrentUser):
     """Get document details."""
     doc = await doc_repo.get_by_id(document_id)
-    
+
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
-    
+
     if doc["user_id"] != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-    
+
     return DocumentResponse(**doc)
 
 
@@ -160,21 +155,19 @@ async def get_document(document_id: str, current_user: CurrentUser):
 async def delete_document(document_id: str, current_user: CurrentUser):
     """Delete a document and its index."""
     doc = await doc_repo.get_by_id(document_id)
-    
+
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
-    
+
     if doc["user_id"] != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-    
-    # Delete from vector store
+
     await rag_pipeline.delete_document(document_id)
-    
-    # Delete local file
+
     if doc.get("file_path"):
-        await local_storage.delete_file(doc["file_path"])
-    
-    # Delete record
+        storage = get_storage_service()
+        await storage.delete(doc["file_path"])
+
     await doc_repo.delete(document_id)
 
 
@@ -187,18 +180,17 @@ async def search_documents(
 ):
     """Search documents using vector similarity."""
     type_values = [dt.value for dt in document_types] if document_types else None
-    
-    # Get user's document IDs
+
     user_docs = await doc_repo.get_by_user(current_user.id, limit=1000)
     user_doc_ids = [d["id"] for d in user_docs]
-    
+
     results = await rag_pipeline.query(
         query=query,
         document_ids=user_doc_ids,
         document_types=type_values,
         top_k=top_k
     )
-    
+
     return {
         "query": query,
         "results": [
